@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Zoftics AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            skyCanvas: "#edf5fc",
+            skySide: "#e3effa",
+            skySurface: "#f6faff",
+            skyCard: "#ffffff",
+            skyTint: "#d7e9f8",
+            skyLine: "#cfe2f3",
+            skyInk: "#0f2740",
+            skyMuted: "#4b6b88",
+            skyAccent: "#0284c7",
+            skyAccentHover: "#0369a1"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: #edf5fc;
+      color: #0f2740;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+    }
+    .composer-shadow {
+      box-shadow: 0 10px 30px -12px rgba(2, 132, 199, 0.18), 0 1px 3px rgba(15, 39, 64, 0.08);
+    }
+  </style>
+</head>
+<body class="min-h-dvh bg-skyCanvas text-skyInk antialiased">
+  <div class="flex min-h-dvh w-full">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 flex w-[268px] flex-col border-r border-skyLine bg-skySide px-2.5 py-3 transition-transform duration-200 md:static md:translate-x-0 -translate-x-full">
+      <div class="mb-2 flex items-center justify-between px-1.5">
+        <a href="#top" class="flex items-center gap-2.5">
+          <span class="grid size-7 place-items-center rounded-lg bg-skyAccent text-sm font-bold text-white">Z</span>
+          <span class="text-sm font-semibold tracking-tight text-skyInk">Zoftics AI</span>
+        </a>
+        <button id="closeSidebarBtn" type="button" aria-label="Close sidebar" class="flex size-8 items-center justify-center rounded-lg text-skyMuted hover:bg-skyTint md:hidden">✕</button>
+      </div>
+
+      <nav class="flex flex-col gap-0.5 text-sm">
+        <button id="newChatBtn" type="button" class="flex items-center gap-3 rounded-full px-3 py-2 text-left font-medium text-skyInk hover:bg-skyTint">
+          <span>New Chat</span>
+        </button>
+        <button type="button" data-preset="Create an image prompt for a light-blue SaaS hero banner." class="preset-nav flex items-center gap-3 rounded-full px-3 py-2 text-left text-skyMuted hover:bg-skyTint hover:text-skyInk">
+          <span>Image Studio</span>
+        </button>
+        <button type="button" data-preset="Write a 15-second vertical video script with dynamic captions." class="preset-nav flex items-center gap-3 rounded-full px-3 py-2 text-left text-skyMuted hover:bg-skyTint hover:text-skyInk">
+          <span>Video Studio</span>
+        </button>
+        <button type="button" data-preset="Outline a 6-slide pitch deck for a B2B marketing tool." class="preset-nav flex items-center gap-3 rounded-full px-3 py-2 text-left text-skyMuted hover:bg-skyTint hover:text-skyInk">
+          <span>Slides</span>
+        </button>
+        <button type="button" data-preset="Draft copy and section structure for a landing page." class="preset-nav flex items-center gap-3 rounded-full px-3 py-2 text-left text-skyMuted hover:bg-skyTint hover:text-skyInk">
+          <span>Websites</span>
+        </button>
+      </nav>
+
+      <div class="mt-4 flex-1 overflow-y-auto px-1">
+        <div class="px-2 pb-1 text-xs font-medium text-skyMuted">Today</div>
+        <div id="historyList" class="flex flex-col gap-1">
+          <button type="button" class="history-item flex w-full items-center rounded-full bg-skyTint px-3 py-1.5 text-left text-sm text-skyInk">
+            <span class="truncate">Hi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Quota Card -->
+      <div class="mt-2 border-t border-skyLine pt-2">
+        <div class="rounded-2xl border border-skyLine bg-skyCard p-2 composer-shadow">
+          <div class="rounded-xl bg-skySurface px-2.5 py-2.5">
+            <div class="flex items-center justify-center gap-2 text-sm font-medium text-skyInk">
+              <span>Free Plan</span>
+            </div>
+            <p id="usageLabel" class="mt-1 text-center text-xs font-light text-skyMuted">1 out of 10 messages used</p>
+            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-skyTint">
+              <div id="usageBar" class="h-full rounded-full bg-skyAccent transition-all" style="width: 10%"></div>
+            </div>
+          </div>
+          <button id="openSettingsBtn" type="button" class="mt-1.5 flex w-full items-center justify-center gap-2 rounded-xl bg-skyInk px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-skyAccentHover">
+            <span>API &amp; Plan Setup</span>
+          </button>
+        </div>
+        <div class="mt-2 flex items-center justify-between rounded-xl px-2 py-1.5 text-left hover:bg-skyTint">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="grid size-8 shrink-0 place-items-center rounded-full bg-skyAccent text-xs font-semibold text-white">Z</span>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-medium text-skyInk">Zoftics Member</p>
+              <p class="truncate text-xs text-skyMuted">Free</p>
+            </div>
+          </div>
+          <span class="text-xs text-skyMuted">Club</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex min-w-0 flex-1 flex-col bg-skySurface">
+      <header class="sticky top-0 z-10 flex h-12 shrink-0 items-center justify-between border-b border-skyLine/70 bg-skySurface/90 px-4 backdrop-blur">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="openSidebarBtn" type="button" aria-label="Open menu" class="flex size-9 items-center justify-center rounded-full border border-skyLine bg-skyCard text-skyInk hover:bg-skyTint md:hidden">☰</button>
+          <span id="threadTitle" class="truncate text-base font-normal text-skyInk">Hi</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="routeStatus" class="rounded-full border border-skyLine bg-skyCard px-2.5 py-1 text-xs text-skyMuted">Demo Route</span>
+        </div>
+      </header>
+
+      <main id="threadContainer" class="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6">
+        <div class="flex flex-col gap-3">
+          <div class="ml-auto max-w-[85%] rounded-3xl rounded-tr-md bg-skyTint px-4 py-3 text-base text-skyInk">Hi</div>
+          <div class="grid gap-3 md:grid-cols-2">
+            <article class="rounded-2xl border border-skyLine bg-skyCard p-4">
+              <div class="mb-2 flex items-center justify-between text-xs text-skyMuted">
+                <span class="font-semibold text-skyInk">Auto · Primary</span>
+                <span>180ms</span>
+              </div>
+              <p class="text-sm leading-6 text-skyInk">Hi there! Ready when you are—ask a question or test a prompt.</p>
+            </article>
+            <article class="rounded-2xl border border-skyLine bg-skyCard p-4">
+              <div class="mb-2 flex items-center justify-between text-xs text-skyMuted">
+                <span class="font-semibold text-skyInk">Fallback Ready</span>
+                <span>Free Tier</span>
+              </div>
+              <p class="text-sm leading-6 text-skyMuted">Add your proxy URL or OpenRouter key in API &amp; Plan Setup to switch from demo replies to live responses.</p>
+            </article>
+          </div>
+        </div>
+      </main>
+
+      <!-- Floating Composer -->
+      <div class="sticky bottom-0 z-10 bg-gradient-to-t from-skySurface via-skySurface/95 to-transparent px-4 pb-3 pt-4">
+        <div class="mx-auto w-full max-w-4xl">
+          <form id="composerForm" class="composer-shadow flex flex-col rounded-[28px] border border-skyLine bg-skyCard p-2">
+            <div class="flex items-center gap-2">
+              <button id="presetBtn" type="button" title="Insert marketing preset" class="flex size-10 shrink-0 items-center justify-center rounded-full text-skyMuted hover:bg-skyTint hover:text-skyInk">+</button>
+              <textarea id="promptInput" rows="1" placeholder="Ask Zoftics AI anything..." class="max-h-36 min-w-0 flex-1 resize-none bg-transparent px-2 py-2 text-base leading-6 text-skyInk outline-none placeholder:text-skyMuted"></textarea>
+              <div class="relative">
+                <button id="modelBtn" type="button" class="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-skyLine bg-skySurface px-3 text-xs font-semibold text-skyInk hover:bg-skyTint">
+                  <span id="selectedModelLabel">Auto</span>
+                  <span>▾</span>
+                </button>
+                <div id="modelMenu" class="absolute bottom-11 right-0 hidden w-60 rounded-2xl border border-skyLine bg-skyCard p-1.5 shadow-lg">
+                  <button type="button" data-model="Auto" class="model-opt flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs hover:bg-skyTint">
+                    <span class="font-medium text-skyInk">Auto</span>
+                    <span class="text-skyMuted">Smart route</span>
+                  </button>
+                  <button type="button" data-model="google/gemma-4-31b-it:free" class="model-opt flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs hover:bg-skyTint">
+                    <span class="font-medium text-skyInk">Gemma 4 31B</span>
+                    <span class="text-skyMuted">Free</span>
+                  </button>
+                  <button type="button" data-model="z-ai/glm-5.3:free" class="model-opt flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs hover:bg-skyTint">
+                    <span class="font-medium text-skyInk">GLM 5.3</span>
+                    <span class="text-skyMuted">Free</span>
+                  </button>
+                  <button type="button" data-model="openrouter/free" class="model-opt flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs hover:bg-skyTint">
+                    <span class="font-medium text-skyInk">OpenRouter Free</span>
+                    <span class="text-skyMuted">Fallback</span>
+                  </button>
+                </div>
+              </div>
+              <button id="sendBtn" type="submit" aria-label="Send message" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-skyAccent text-white transition-colors hover:bg-skyAccentHover">↑</button>
+            </div>
+          </form>
+          <p class="mt-1.5 text-center text-xs text-skyMuted">Zoftics AI can make mistakes. Verify important details.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-skyInk/30 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-2xl border border-skyLine bg-skyCard p-5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-skyInk">Zoftics AI Route Settings</h2>
+        <button id="closeSettingsBtn" type="button" class="rounded-lg px-2 py-1 text-sm text-skyMuted hover:bg-skyTint">✕</button>
+      </div>
+      <p class="mt-1 text-xs text-skyMuted">Point to your backend `/api/chat` proxy (recommended) or leave blank for Demo Route.</p>
+      <div class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-skyInk">Proxy Endpoint URL</label>
+          <input id="endpointInput" type="url" placeholder="https://your-site.vercel.app/api/chat" class="mt-1 w-full rounded-xl border border-skyLine bg-skySurface px-3 py-2 text-sm text-skyInk outline-none focus:border-skyAccent" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="resetUsageBtn" type="button" class="rounded-xl border border-skyLine px-3 py-2 text-xs font-medium text-skyMuted hover:bg-skyTint">Reset Demo Quota</button>
+          <button id="saveSettingsBtn" type="button" class="rounded-xl bg-skyAccent px-4 py-2 text-xs font-medium text-white hover:bg-skyAccentHover">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DAILY_LIMIT = 10;
+    let usedCount = Number(localStorage.getItem("zoftics_used") || 1);
+    let selectedModel = "Auto";
+    let endpointUrl = localStorage.getItem("zoftics_endpoint") || "";
+
+    const sidebar = document.getElementById("sidebar");
+    const modelMenu = document.getElementById("modelMenu");
+    const settingsModal = document.getElementById("settingsModal");
+    const promptInput = document.getElementById("promptInput");
+    const threadContainer = document.getElementById("threadContainer");
+
+    function updateQuotaUI() {
+      const clamped = Math.min(usedCount, DAILY_LIMIT);
+      document.getElementById("usageLabel").textContent = `${clamped} out of ${DAILY_LIMIT} messages used`;
+      document.getElementById("usageBar").style.width = `${(clamped / DAILY_LIMIT) * 100}%`;
+      document.getElementById("routeStatus").textContent = endpointUrl ? "Live Proxy" : "Demo Route";
+    }
+
+    document.getElementById("openSidebarBtn").addEventListener("click", () => sidebar.classList.remove("-translate-x-full"));
+    document.getElementById("closeSidebarBtn").addEventListener("click", () => sidebar.classList.add("-translate-x-full"));
+
+    document.getElementById("modelBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      modelMenu.classList.toggle("hidden");
+    });
+    document.addEventListener("click", () => modelMenu.classList.add("hidden"));
+
+    document.querySelectorAll(".model-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedModel = btn.dataset.model;
+        document.getElementById("selectedModelLabel").textContent = selectedModel === "Auto" ? "Auto" : selectedModel.split("/")[1] || selectedModel;
+      });
+    });
+
+    document.querySelectorAll(".preset-nav").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        promptInput.value = btn.dataset.preset;
+        promptInput.focus();
+        sidebar.classList.add("-translate-x-full");
+      });
+    });
+
+    document.getElementById("presetBtn").addEventListener("click", () => {
+      promptInput.value = "Write a concise LinkedIn hook for a B2B marketing launch.";
+      promptInput.focus();
+    });
+
+    document.getElementById("newChatBtn").addEventListener("click", () => {
+      threadContainer.innerHTML = "";
+      document.getElementById("threadTitle").textContent = "New Chat";
+    });
+
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      document.getElementById("endpointInput").value = endpointUrl;
+      settingsModal.classList.remove("hidden");
+      settingsModal.classList.add("flex");
+    });
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+      settingsModal.classList.add("hidden");
+      settingsModal.classList.remove("flex");
+    });
+    document.getElementById("resetUsageBtn").addEventListener("click", () => {
+      usedCount = 0;
+      localStorage.setItem("zoftics_used", "0");
+      updateQuotaUI();
+    });
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      endpointUrl = document.getElementById("endpointInput").value.trim();
+      localStorage.setItem("zoftics_endpoint", endpointUrl);
+      updateQuotaUI();
+      settingsModal.classList.add("hidden");
+      settingsModal.classList.remove("flex");
+    });
+
+    document.getElementById("composerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = promptInput.value.trim();
+      if (!text) return;
+
+      if (usedCount >= DAILY_LIMIT && !endpointUrl) {
+        alert("Daily free demo quota reached. Reset it in API & Plan Setup or connect a proxy.");
+        return;
+      }
+
+      document.getElementById("threadTitle").textContent = text.slice(0, 42);
+      const turn = document.createElement("div");
+      turn.className = "flex flex-col gap-3";
+      turn.innerHTML = `
+        <div class="ml-auto max-w-[85%] rounded-3xl rounded-tr-md bg-skyTint px-4 py-3 text-base text-skyInk"></div>
+        <div class="rounded-2xl border border-skyLine bg-skyCard p-4">
+          <div class="mb-2 flex items-center justify-between text-xs text-skyMuted">
+            <span class="font-semibold text-skyInk">${selectedModel}</span>
+            <span>Routing...</span>
+          </div>
+          <p class="reply-body text-sm leading-6 text-skyInk">Working on your request...</p>
+        </div>
+      `;
+      turn.firstElementChild.textContent = text;
+      threadContainer.appendChild(turn);
+      promptInput.value = "";
+      threadContainer.scrollIntoView({ behavior: "smooth", block: "end" });
+
+      usedCount += 1;
+      localStorage.setItem("zoftics_used", String(usedCount));
+      updateQuotaUI();
+
+      const replyEl = turn.querySelector(".reply-body");
+      if (!endpointUrl) {
+        replyEl.textContent = `Demo response via ${selectedModel}: Drafted a clean starting point for "${text}". Connect your backend proxy in API & Plan Setup for live responses.`;
+        return;
+      }
+
+      try {
+        const res = await fetch(endpointUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: text, models: [selectedModel] })
+        });
+        const data = await res.json();
+        const first = data.responses?.[0];
+        replyEl.textContent = first?.ok ? first.text : (first?.error || "Route returned an error.");
+      } catch (err) {
+        replyEl.textContent = `Proxy request failed: ${err.message}`;
+      }
+    });
+
+    updateQuotaUI();
+  </script>
+</body>
+</html>
